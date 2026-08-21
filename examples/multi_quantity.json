@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "prime": 5,
+  "requirements": [
+    {
+      "name": "first_quotient_digit",
+      "source_modulus_exponent": 7,
+      "divide_by_exponent": 6,
+      "requested_output_digits": 1,
+      "divisibility_confirmed": true
+    },
+    {
+      "name": "two_quotient_digits",
+      "source_modulus_exponent": 8,
+      "divide_by_exponent": 6,
+      "requested_output_digits": 2,
+      "divisibility_confirmed": true
+    }
+  ]
+}
