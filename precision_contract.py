@@ -143,7 +143,8 @@ def load_contract(path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except OSError as exc:
         raise ContractError(f"cannot read {path}: {exc}") from exc
-    except json.JSONDecodeError as exc:
+    except (ValueError, RecursionError) as exc:
+        # ValueError covers JSONDecodeError, UnicodeDecodeError and integers too long to convert.
         raise ContractError(f"invalid JSON in {path}: {exc}") from exc
 
 
