@@ -139,6 +139,26 @@ class PrecisionContractTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 1)
         self.assertEqual(json.loads(completed.stdout)["status"], "FAIL")
 
+    def test_unreadable_json_is_a_contract_error(self) -> None:
+        cases = {
+            "not UTF-8": b'\xff\xfe{"schema_version": "1.0"}',
+            "nested too deeply": b"[" * 200_000,
+            "integer too long": b'{"schema_version": "1.0", "prime": ' + b"7" * 5000 + b"}",
+            "cut short": b'{"schema_version": ',
+        }
+        for name, body in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as temp_dir:
+                path = Path(temp_dir) / "contract.json"
+                path.write_bytes(body)
+                completed = subprocess.run(
+                    [sys.executable, str(ROOT / "precision_contract.py"), "check", str(path)],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(completed.returncode, 2, completed.stderr[-200:])
+                self.assertEqual(json.loads(completed.stderr)["status"], "ERROR")
+
 
 if __name__ == "__main__":
     unittest.main()
